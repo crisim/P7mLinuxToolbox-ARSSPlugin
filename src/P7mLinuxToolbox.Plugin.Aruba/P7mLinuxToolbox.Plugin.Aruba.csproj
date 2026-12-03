@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Cristian Antonioli (crisim) -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>P7mLinuxToolbox.Plugin.Aruba</PackageId>
+    <Description>ArubaSignService remote signing plugin for P7mLinuxToolbox (SOAP signhash, OTP at sign time).</Description>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Local development: reference the host checkout while P7mLinuxToolbox.Core 0.2.0
+         is still being indexed on nuget.org. Switch to the released package once it is
+         installable (see the commented line below); the host supplies Core at runtime,
+         so the plugin DLL must never be deployed together with this project's copy. -->
+    <ProjectReference Include="../../../P7mLinuxToolbox/src/P7mLinuxToolbox.Core/P7mLinuxToolbox.Core.csproj" />
+    <!-- <PackageReference Include="P7mLinuxToolbox.Core" Version="0.2.0" /> -->
+    <!-- Plugin-owned view: the version MUST match the host (currently Avalonia 12.0.4),
+         otherwise the host loads a second copy of the Avalonia types and ignores the view. -->
+    <PackageReference Include="Avalonia" Version="12.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="P7mLinuxToolbox.Plugin.Aruba.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,69 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Cristian Antonioli (crisim) -->
+
+# P7mLinuxToolbox Plugin — Aruba Remote Sign
+
+ArubaSignService remote-signing plugin for [P7mLinuxToolbox](https://github.com/crisim/P7mLinuxToolbox)
+(`aruba-sign`). Targets the consumer product with one document at a time; business tenants reuse
+the same binary with different options.
+
+## Layout
+
+- Sign form: **username + password only**. The OTP is requested at sign time, so it cannot expire
+  while the form sits open.
+- Config page: **endpoint (Server 1), Server 2 failover, domain, certificate id, HSM type**.
+  The plugin persists these itself in `~/.config/P7mLinuxToolbox/aruba-sign.json`; the host only
+  renders the view. No credentials, passwords, or OTPs are ever written there.
+- Consumer defaults: production endpoint
+  `https://arss.arubapec.it/ArubaSignService/ArubaSignService`, `domain=firma`, `cert-id=AS0`,
+  `type-hsm=COSIGN`, 60 s timeout.
+- Business override: same build, different settings (e.g. `domain=fr<Name>`, custom `base-url`,
+  optional `server2`). Demo endpoint: `https://arss.demo.firma-automatica.it/ArubaSignService/ArubaSignService`.
+
+## CLI
+
+```bash
+# install: drop the built DLL next to the host's plugins/ folder
+# GUI default: <Gui bin dir>/plugins/ ; CLI default: ./plugins or --plugins-dir
+dotnet run --project src/P7mLinuxToolbox.Cli -c Release -- \
+  sign input.pdf output.p7m --plugin aruba-sign \
+  --plugin-opt username=... --plugin-opt password=... --plugin-opt otp=123456
+```
+
+Explicit `--plugin-opt` values (`base-url`, `server2`, `domain`, `cert-id`, `type-hsm`,
+`timeout-seconds`, `otp`) override the persisted Config-page settings. `otp` may be omitted for an
+interactive host, which prompts at sign time. Endpoints must be HTTPS; `http://` is accepted only
+for on-prem servers and is flagged as insecure.
+
+## Build and test
+
+```bash
+dotnet build P7mPluginAruba.slnx -c Release --nologo
+dotnet test P7mPluginAruba.slnx -c Release --nologo
+```
+
+Live tests against a real Aruba account are opt-in (env-gated) and never committed with secrets;
+offline unit tests use deterministic XML fixtures.
+
+## Host contract reference
+
+While `P7mLinuxToolbox.Core 0.2.0` is still being indexed on nuget.org, the plugin project
+references the host checkout directly:
+
+```xml
+<ProjectReference Include="../../../P7mLinuxToolbox/src/P7mLinuxToolbox.Core/P7mLinuxToolbox.Core.csproj" />
+```
+
+Once `0.2.0` is installable, switch back to the released package:
+
+```xml
+<PackageReference Include="P7mLinuxToolbox.Core" Version="0.2.0" />
+```
+
+The plugin DLL must never be deployed together with a copy of `P7mLinuxToolbox.Core.dll`;
+the host supplies the contracts at runtime. Avalonia must stay exactly at the host version
+(currently `12.0.4`) or the host ignores the plugin views.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

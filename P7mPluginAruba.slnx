@@ -1,0 +1,10 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Cristian Antonioli (crisim) -->
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/P7mLinuxToolbox.Plugin.Aruba/P7mLinuxToolbox.Plugin.Aruba.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/P7mLinuxToolbox.Plugin.Aruba.Tests/P7mLinuxToolbox.Plugin.Aruba.Tests.csproj" />
+  </Folder>
+</Solution>

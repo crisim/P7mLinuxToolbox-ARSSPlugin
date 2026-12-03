@@ -1,0 +1,34 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Cristian Antonioli (crisim) -->
+
+<!-- Config-page settings view: non-secret connection options only.
+     Username/password stay on the sign-time view; the OTP is asked at sign time. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:P7mLinuxToolbox.Plugin.Aruba"
+             x:Class="P7mLinuxToolbox.Plugin.Aruba.ArubaSettingsView"
+             x:DataType="vm:ArubaSettingsViewModel">
+  <StackPanel Spacing="8">
+    <TextBlock Text="Endpoint (Server 1)" />
+    <TextBox Text="{Binding Endpoint}"
+             PlaceholderText="https://arss.arubapec.it/ArubaSignService/ArubaSignService" />
+
+    <TextBlock Text="Server 2 (optional failover)" />
+    <TextBox Text="{Binding Server2}"
+             PlaceholderText="https://backup.example/ArubaSignService/ArubaSignService" />
+
+    <TextBlock Text="Domain (typeOtpAuth)" />
+    <TextBox Text="{Binding Domain}" PlaceholderText="firma" />
+
+    <TextBlock Text="Certificate id" />
+    <TextBox Text="{Binding CertId}" PlaceholderText="AS0" />
+
+    <TextBlock Text="HSM type" />
+    <TextBox Text="{Binding TypeHsm}" PlaceholderText="COSIGN" />
+
+    <TextBlock Text="Warning: HTTP sends credentials in clear text."
+               Foreground="#C62828"
+               IsVisible="{Binding IsInsecure}"
+               TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 Cristian Antonioli (crisim) -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:P7mLinuxToolbox.Plugin.Aruba"
+             x:Class="P7mLinuxToolbox.Plugin.Aruba.ArubaLoginView"
+             x:DataType="vm:ArubaLoginViewModel">
+  <StackPanel Spacing="8">
+    <TextBlock Text="Aruba remote signing" FontWeight="SemiBold" />
+    <TextBlock Text="You will be asked for the OTP when you sign."
+               Opacity="0.7"
+               TextWrapping="Wrap" />
+
+    <TextBlock Text="Username" />
+    <TextBox Text="{Binding Username}" />
+
+    <TextBlock Text="Password" />
+    <TextBox Text="{Binding Password}" PasswordChar="•" />
+  </StackPanel>
+</UserControl>
