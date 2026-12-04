@@ -1,0 +1,59 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Build
+        run: dotnet build P7mPluginAruba.slnx -c Release --nologo
+
+      - name: Test
+        run: dotnet test P7mPluginAruba.slnx -c Release --nologo --no-build
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Package release assets
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          chmod +x scripts/package-release.sh
+          scripts/package-release.sh "$VERSION" "./artifacts/release/$VERSION"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "ArubaSignService plugin ${GITHUB_REF_NAME#v}" \
+            --generate-notes \
+            "./artifacts/release/${GITHUB_REF_NAME#v}/assets/"*

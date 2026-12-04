@@ -72,6 +72,14 @@ supplies the contracts at runtime. Avalonia must stay exactly at the host versio
   plugin's isolated `AssemblyLoadContext`; anything else falls back to assemblies already available
   to the host.
 
+## Release
+
+- `scripts/package-release.sh <version>` builds
+  `artifacts/release/<version>/assets/P7mLinuxToolbox.Plugin.Aruba-<version>.zip` with the
+  `plugins/aruba-sign/` layout (plus `README.md`, `LICENSE`) and a `SHA256SUMS.txt` (git-ignored).
+- Pushing a tag `v*` runs the same script in CI and attaches the zip to a GitHub Release
+  (the `release` job in `.github/workflows/build.yml`).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
