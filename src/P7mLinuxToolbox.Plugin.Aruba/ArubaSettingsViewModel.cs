@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Cristian Antonioli (crisim)
 
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace P7mLinuxToolbox.Plugin.Aruba;
 
@@ -10,7 +9,7 @@ namespace P7mLinuxToolbox.Plugin.Aruba;
 /// <remarks>Consumer defaults are pre-filled; business tenants change endpoint and domain. Values
 /// are persisted by the plugin (never credentials or OTPs) and merged into the connection options
 /// at sign time, with explicit <c>--plugin-opt</c> values taking precedence.</remarks>
-public sealed class ArubaSettingsViewModel : INotifyPropertyChanged
+public sealed class ArubaSettingsViewModel : ObservableObject
 {
     private readonly string? _settingsPath;
     private string _endpoint;
@@ -35,16 +34,14 @@ public sealed class ArubaSettingsViewModel : INotifyPropertyChanged
         _typeHsm = settings.TypeHsm ?? ArubaOptions.DefaultTypeHsm;
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
-
     public string Endpoint
     {
         get => _endpoint;
         set
         {
-            if (Set(ref _endpoint, value))
+            if (SetProperty(ref _endpoint, value))
             {
-                Raise(nameof(IsInsecure));
+                OnPropertyChanged(nameof(IsInsecure));
                 Persist();
             }
         }
@@ -55,7 +52,7 @@ public sealed class ArubaSettingsViewModel : INotifyPropertyChanged
         get => _domain;
         set
         {
-            if (Set(ref _domain, value))
+            if (SetProperty(ref _domain, value))
                 Persist();
         }
     }
@@ -65,7 +62,7 @@ public sealed class ArubaSettingsViewModel : INotifyPropertyChanged
         get => _server2;
         set
         {
-            if (Set(ref _server2, value))
+            if (SetProperty(ref _server2, value))
                 Persist();
         }
     }
@@ -75,7 +72,7 @@ public sealed class ArubaSettingsViewModel : INotifyPropertyChanged
         get => _certId;
         set
         {
-            if (Set(ref _certId, value))
+            if (SetProperty(ref _certId, value))
                 Persist();
         }
     }
@@ -85,7 +82,7 @@ public sealed class ArubaSettingsViewModel : INotifyPropertyChanged
         get => _typeHsm;
         set
         {
-            if (Set(ref _typeHsm, value))
+            if (SetProperty(ref _typeHsm, value))
                 Persist();
         }
     }
@@ -103,17 +100,4 @@ public sealed class ArubaSettingsViewModel : INotifyPropertyChanged
             TypeHsm = TypeHsm
         },
         _settingsPath);
-
-    private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value))
-            return false;
-
-        field = value;
-        Raise(name);
-        return true;
-    }
-
-    private void Raise(string? name)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

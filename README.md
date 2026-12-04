@@ -23,7 +23,7 @@ the same binary with different options.
 ## CLI
 
 ```bash
-# install: drop the built DLL next to the host's plugins/ folder
+# install: copy the built DLL into <host>/plugins/aruba-sign/
 # GUI default: <Gui bin dir>/plugins/ ; CLI default: ./plugins or --plugins-dir
 dotnet run --project src/P7mLinuxToolbox.Cli -c Release -- \
   sign input.pdf output.p7m --plugin aruba-sign \
@@ -57,6 +57,20 @@ For local host development, swap that line for a `ProjectReference` to the host 
 plugin DLL must never be deployed together with a copy of `P7mLinuxToolbox.Core.dll`; the host
 supplies the contracts at runtime. Avalonia must stay exactly at the host version (currently
 `12.0.4`) or the host ignores the plugin views.
+
+## Packaging rules
+
+- **Version match is mandatory.** `Directory.Build.props` sets `<Version>0.3.0</Version>`, matching
+  the host release line. `PluginLoader` compares informational versions (build metadata after `+`
+  is ignored) and discards a plugin on mismatch.
+- **One folder per plugin.** Deploy `plugins/aruba-sign/P7mLinuxToolbox.Plugin.Aruba.dll` (plus any
+  private dependencies). Do not copy Core, Avalonia, `CommunityToolkit.Mvvm`, or BCL DLLs: the host
+  supplies them.
+- **View models** use `CommunityToolkit.Mvvm.ObservableObject` 8.4.2, the same version the host
+  loads. The plugin folder does not need to contain the toolkit assembly.
+- **Private dependencies** (if added later) go in the same `aruba-sign/` folder and load in the
+  plugin's isolated `AssemblyLoadContext`; anything else falls back to assemblies already available
+  to the host.
 
 ## License
 
