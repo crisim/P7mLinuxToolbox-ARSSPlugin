@@ -50,7 +50,7 @@ offline unit tests use deterministic XML fixtures.
 The plugin builds against the released host contract package:
 
 ```xml
-<PackageReference Include="P7mLinuxToolbox.Core" Version="0.2.0" />
+<PackageReference Include="P7mLinuxToolbox.Core" Version="0.3.0" />
 ```
 
 For local host development, swap that line for a `ProjectReference` to the host checkout. The
