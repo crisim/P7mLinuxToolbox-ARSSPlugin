@@ -47,22 +47,16 @@ offline unit tests use deterministic XML fixtures.
 
 ## Host contract reference
 
-While `P7mLinuxToolbox.Core 0.2.0` is still being indexed on nuget.org, the plugin project
-references the host checkout directly:
-
-```xml
-<ProjectReference Include="../../../P7mLinuxToolbox/src/P7mLinuxToolbox.Core/P7mLinuxToolbox.Core.csproj" />
-```
-
-Once `0.2.0` is installable, switch back to the released package:
+The plugin builds against the released host contract package:
 
 ```xml
 <PackageReference Include="P7mLinuxToolbox.Core" Version="0.2.0" />
 ```
 
-The plugin DLL must never be deployed together with a copy of `P7mLinuxToolbox.Core.dll`;
-the host supplies the contracts at runtime. Avalonia must stay exactly at the host version
-(currently `12.0.4`) or the host ignores the plugin views.
+For local host development, swap that line for a `ProjectReference` to the host checkout. The
+plugin DLL must never be deployed together with a copy of `P7mLinuxToolbox.Core.dll`; the host
+supplies the contracts at runtime. Avalonia must stay exactly at the host version (currently
+`12.0.4`) or the host ignores the plugin views.
 
 ## License
 
