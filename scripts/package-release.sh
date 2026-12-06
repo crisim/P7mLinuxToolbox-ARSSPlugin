@@ -15,6 +15,13 @@ set -euo pipefail
 VERSION="${1:?usage: $0 <version> [output-dir]}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="${2:-${ROOT}/artifacts/release/${VERSION}}"
+# Resolve a relative output dir against the invocation directory: archive paths are
+# consumed from subshells, where a relative path would point nowhere (zip fails
+# with "Could not create output file", exit 15).
+case "${OUT}" in
+  /*) ;;
+  *) OUT="$(pwd)/${OUT#./}" ;;
+esac
 ASSETS="${OUT}/assets"
 WORK="${OUT}/work"
 PLUGIN_ID="aruba-sign"
