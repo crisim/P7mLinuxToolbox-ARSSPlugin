@@ -9,13 +9,24 @@ namespace P7mLinuxToolbox.Plugin.Aruba;
 /// <remarks>Consumer defaults are pre-filled; business tenants change endpoint and domain. Values
 /// are persisted by the plugin (never credentials or OTPs) and merged into the connection options
 /// at sign time, with explicit <c>--plugin-opt</c> values taking precedence.</remarks>
-public sealed class ArubaSettingsViewModel : ObservableObject
+public sealed partial class ArubaSettingsViewModel : ObservableObject
 {
     private readonly string? _settingsPath;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsInsecure))]
     private string _endpoint;
+
+    [ObservableProperty]
     private string _domain;
+
+    [ObservableProperty]
     private string _server2;
+
+    [ObservableProperty]
     private string _certId;
+
+    [ObservableProperty]
     private string _typeHsm;
 
     public ArubaSettingsViewModel()
@@ -27,6 +38,7 @@ public sealed class ArubaSettingsViewModel : ObservableObject
     {
         _settingsPath = settingsPath;
         var settings = ArubaSettingsStore.Load(settingsPath);
+        // Assign the backing fields directly so loading does not persist the file again.
         _endpoint = settings.BaseUrl ?? ArubaOptions.DefaultBaseUrl;
         _domain = settings.Domain ?? ArubaOptions.DefaultDomain;
         _server2 = settings.Server2 ?? string.Empty;
@@ -34,61 +46,18 @@ public sealed class ArubaSettingsViewModel : ObservableObject
         _typeHsm = settings.TypeHsm ?? ArubaOptions.DefaultTypeHsm;
     }
 
-    public string Endpoint
-    {
-        get => _endpoint;
-        set
-        {
-            if (SetProperty(ref _endpoint, value))
-            {
-                OnPropertyChanged(nameof(IsInsecure));
-                Persist();
-            }
-        }
-    }
-
-    public string Domain
-    {
-        get => _domain;
-        set
-        {
-            if (SetProperty(ref _domain, value))
-                Persist();
-        }
-    }
-
-    public string Server2
-    {
-        get => _server2;
-        set
-        {
-            if (SetProperty(ref _server2, value))
-                Persist();
-        }
-    }
-
-    public string CertId
-    {
-        get => _certId;
-        set
-        {
-            if (SetProperty(ref _certId, value))
-                Persist();
-        }
-    }
-
-    public string TypeHsm
-    {
-        get => _typeHsm;
-        set
-        {
-            if (SetProperty(ref _typeHsm, value))
-                Persist();
-        }
-    }
-
     /// <summary>True when the configured endpoint would send credentials over plain HTTP.</summary>
     public bool IsInsecure => Endpoint.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+
+    partial void OnEndpointChanged(string value) => Persist();
+
+    partial void OnDomainChanged(string value) => Persist();
+
+    partial void OnServer2Changed(string value) => Persist();
+
+    partial void OnCertIdChanged(string value) => Persist();
+
+    partial void OnTypeHsmChanged(string value) => Persist();
 
     private void Persist() => ArubaSettingsStore.Save(
         new ArubaSettings

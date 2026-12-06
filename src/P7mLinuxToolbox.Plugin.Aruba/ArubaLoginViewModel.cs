@@ -10,22 +10,13 @@ namespace P7mLinuxToolbox.Plugin.Aruba;
 /// <remarks>Endpoint, domain, certificate and HSM type live on the Config page
 /// (<see cref="ArubaSettingsViewModel"/>). The OTP is not collected here either: it is requested
 /// inside the signer, at signing time, so it cannot expire while the form sits open.</remarks>
-public sealed class ArubaLoginViewModel : ObservableObject, IPluginOptionsSource
+public sealed partial class ArubaLoginViewModel : ObservableObject, IPluginOptionsSource
 {
+    [ObservableProperty]
     private string _username = string.Empty;
+
+    [ObservableProperty]
     private string _password = string.Empty;
-
-    public string Username
-    {
-        get => _username;
-        set => SetProperty(ref _username, value);
-    }
-
-    public string Password
-    {
-        get => _password;
-        set => SetProperty(ref _password, value);
-    }
 
     public IReadOnlyDictionary<string, string?> GetOptions() => new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
     {
