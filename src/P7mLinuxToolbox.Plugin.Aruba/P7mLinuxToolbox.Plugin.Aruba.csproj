@@ -13,13 +13,20 @@
     <!-- Host contract package. The host supplies Core at runtime, so the plugin DLL must
          never be deployed together with a copy of P7mLinuxToolbox.Core.dll. For local host
          development, temporarily swap this for a ProjectReference to the host checkout. -->
-    <PackageReference Include="P7mLinuxToolbox.Core" Version="0.3.5" />
+    <PackageReference Include="P7mLinuxToolbox.Core" Version="0.4.0" />
     <!-- Plugin-owned view: the version MUST match the host (currently Avalonia 12.0.4),
          otherwise the host loads a second copy of the Avalonia types and ignores the view. -->
     <PackageReference Include="Avalonia" Version="12.0.4" />
     <!-- Host-shared MVVM toolkit: keep the version aligned with the host (8.4.2).
          The loader always resolves this assembly from the host, never from the plugin folder. -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="locale\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>locale\%(Filename)%(Extension)</TargetPath>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

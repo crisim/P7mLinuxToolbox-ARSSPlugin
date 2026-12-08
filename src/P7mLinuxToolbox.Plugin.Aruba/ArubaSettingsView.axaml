@@ -9,24 +9,24 @@
              x:Class="P7mLinuxToolbox.Plugin.Aruba.ArubaSettingsView"
              x:DataType="vm:ArubaSettingsViewModel">
   <StackPanel Spacing="8">
-    <TextBlock Text="Endpoint (Server 1)" />
+    <TextBlock Text="{Binding EndpointLabel}" />
     <TextBox Text="{Binding Endpoint}"
-             PlaceholderText="https://arss.arubapec.it/ArubaSignService/ArubaSignService" />
+             Watermark="{Binding EndpointPlaceholder}" />
 
-    <TextBlock Text="Server 2 (optional failover)" />
+    <TextBlock Text="{Binding Server2Label}" />
     <TextBox Text="{Binding Server2}"
-             PlaceholderText="https://backup.example/ArubaSignService/ArubaSignService" />
+             Watermark="{Binding Server2Placeholder}" />
 
-    <TextBlock Text="Domain (typeOtpAuth)" />
-    <TextBox Text="{Binding Domain}" PlaceholderText="firma" />
+    <TextBlock Text="{Binding DomainLabel}" />
+    <TextBox Text="{Binding Domain}" Watermark="{Binding DomainPlaceholder}" />
 
-    <TextBlock Text="Certificate id" />
-    <TextBox Text="{Binding CertId}" PlaceholderText="AS0" />
+    <TextBlock Text="{Binding CertIdLabel}" />
+    <TextBox Text="{Binding CertId}" Watermark="{Binding CertIdPlaceholder}" />
 
-    <TextBlock Text="HSM type" />
-    <TextBox Text="{Binding TypeHsm}" PlaceholderText="COSIGN" />
+    <TextBlock Text="{Binding TypeHsmLabel}" />
+    <TextBox Text="{Binding TypeHsm}" Watermark="{Binding TypeHsmPlaceholder}" />
 
-    <TextBlock Text="Warning: HTTP sends credentials in clear text."
+    <TextBlock Text="{Binding HttpWarning}"
                Foreground="#C62828"
                IsVisible="{Binding IsInsecure}"
                TextWrapping="Wrap" />

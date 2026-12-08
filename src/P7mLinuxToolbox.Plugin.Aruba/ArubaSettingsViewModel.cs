@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Cristian Antonioli (crisim)
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using P7mLinuxToolbox.Core.Localization;
 
 namespace P7mLinuxToolbox.Plugin.Aruba;
 
@@ -35,8 +36,17 @@ public sealed partial class ArubaSettingsViewModel : ObservableObject
     }
 
     internal ArubaSettingsViewModel(string? settingsPath)
+        : this(settingsPath, new PluginLocalizer(
+            PluginLocalizer.PluginDirectory(typeof(ArubaSettingsViewModel).Assembly),
+            ["en", "it"]))
+    {
+    }
+
+    internal ArubaSettingsViewModel(string? settingsPath, PluginLocalizer localizer)
     {
         _settingsPath = settingsPath;
+        Localizer = localizer;
+        Localizer.PropertyChanged += (_, _) => OnPropertyChanged(string.Empty);
         var settings = ArubaSettingsStore.Load(settingsPath);
         // Assign the backing fields directly so loading does not persist the file again.
         _endpoint = settings.BaseUrl ?? ArubaOptions.DefaultBaseUrl;
@@ -45,6 +55,20 @@ public sealed partial class ArubaSettingsViewModel : ObservableObject
         _certId = settings.CertId ?? ArubaOptions.DefaultCertId;
         _typeHsm = settings.TypeHsm ?? ArubaOptions.DefaultTypeHsm;
     }
+
+    public PluginLocalizer Localizer { get; }
+
+    public string EndpointLabel => Localizer["PluginAruba_Endpoint"];
+    public string EndpointPlaceholder => Localizer["PluginAruba_EndpointPlaceholder"];
+    public string Server2Label => Localizer["PluginAruba_Server2"];
+    public string Server2Placeholder => Localizer["PluginAruba_Server2Placeholder"];
+    public string DomainLabel => Localizer["PluginAruba_Domain"];
+    public string DomainPlaceholder => Localizer["PluginAruba_DomainPlaceholder"];
+    public string CertIdLabel => Localizer["PluginAruba_CertId"];
+    public string CertIdPlaceholder => Localizer["PluginAruba_CertIdPlaceholder"];
+    public string TypeHsmLabel => Localizer["PluginAruba_TypeHsm"];
+    public string TypeHsmPlaceholder => Localizer["PluginAruba_TypeHsmPlaceholder"];
+    public string HttpWarning => Localizer["PluginAruba_HttpWarning"];
 
     /// <summary>True when the configured endpoint would send credentials over plain HTTP.</summary>
     public bool IsInsecure => Endpoint.StartsWith("http://", StringComparison.OrdinalIgnoreCase);

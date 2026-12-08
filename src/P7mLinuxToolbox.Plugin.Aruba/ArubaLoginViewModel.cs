@@ -3,6 +3,7 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using P7mLinuxToolbox.Core.Abstractions;
+using P7mLinuxToolbox.Core.Localization;
 
 namespace P7mLinuxToolbox.Plugin.Aruba;
 
@@ -12,6 +13,26 @@ namespace P7mLinuxToolbox.Plugin.Aruba;
 /// inside the signer, at signing time, so it cannot expire while the form sits open.</remarks>
 public sealed partial class ArubaLoginViewModel : ObservableObject, IPluginOptionsSource
 {
+    public ArubaLoginViewModel()
+        : this(new PluginLocalizer(
+            PluginLocalizer.PluginDirectory(typeof(ArubaLoginViewModel).Assembly),
+            ["en", "it"]))
+    {
+    }
+
+    internal ArubaLoginViewModel(PluginLocalizer localizer)
+    {
+        Localizer = localizer;
+        Localizer.PropertyChanged += (_, _) => OnPropertyChanged(string.Empty);
+    }
+
+    public PluginLocalizer Localizer { get; }
+
+    public string Title => Localizer["PluginAruba_LoginTitle"];
+    public string Hint => Localizer["PluginAruba_LoginHint"];
+    public string UsernameLabel => Localizer["PluginAruba_Username"];
+    public string PasswordLabel => Localizer["PluginAruba_Password"];
+
     [ObservableProperty]
     private string _username = string.Empty;
 

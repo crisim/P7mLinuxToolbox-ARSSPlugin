@@ -39,6 +39,10 @@ BIN="src/P7mLinuxToolbox.Plugin.Aruba/bin/Release/net10.0"
 STAGE="${WORK}/${PLUGIN_ID}"
 cp "${BIN}/${PLUGIN_DLL}.dll" "${STAGE}/plugins/${PLUGIN_ID}/"
 [[ -f "${BIN}/${PLUGIN_DLL}.pdb" ]] && cp "${BIN}/${PLUGIN_DLL}.pdb" "${STAGE}/plugins/${PLUGIN_ID}/"
+if [[ -d "${BIN}/locale" ]]; then
+  mkdir -p "${STAGE}/plugins/${PLUGIN_ID}/locale"
+  cp "${BIN}/locale/"*.json "${STAGE}/plugins/${PLUGIN_ID}/locale/"
+fi
 
 cp README.md LICENSE "${STAGE}/"
 

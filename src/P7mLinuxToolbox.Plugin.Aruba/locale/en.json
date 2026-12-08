@@ -1,0 +1,17 @@
+{
+  "PluginAruba_LoginTitle": "Aruba remote signing",
+  "PluginAruba_LoginHint": "You will be asked for the OTP when you sign.",
+  "PluginAruba_Username": "Username",
+  "PluginAruba_Password": "Password",
+  "PluginAruba_Endpoint": "Endpoint (Server 1)",
+  "PluginAruba_EndpointPlaceholder": "https://arss.arubapec.it/ArubaSignService/ArubaSignService",
+  "PluginAruba_Server2": "Server 2 (optional failover)",
+  "PluginAruba_Server2Placeholder": "https://backup.example/ArubaSignService/ArubaSignService",
+  "PluginAruba_Domain": "Domain (typeOtpAuth)",
+  "PluginAruba_DomainPlaceholder": "firma",
+  "PluginAruba_CertId": "Certificate id",
+  "PluginAruba_CertIdPlaceholder": "AS0",
+  "PluginAruba_TypeHsm": "HSM type",
+  "PluginAruba_TypeHsmPlaceholder": "COSIGN",
+  "PluginAruba_HttpWarning": "Warning: HTTP sends credentials in clear text."
+}

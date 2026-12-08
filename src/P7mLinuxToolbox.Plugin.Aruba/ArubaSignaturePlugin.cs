@@ -15,7 +15,7 @@ namespace P7mLinuxToolbox.Plugin.Aruba;
 /// the plugin; explicit <c>--plugin-opt</c> values override them. Consumer defaults are the standard
 /// pec.it product; business tenants change endpoint and domain without a different build.
 /// </remarks>
-public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginViewProvider, IPluginSettingsViewProvider
+public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginViewProvider, IPluginSettingsViewProvider, IPluginLocalization
 {
     private readonly Func<HttpClient>? _httpClientFactory;
     private readonly string? _settingsPath;
@@ -35,6 +35,9 @@ public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginVie
     public string DisplayName => "Aruba Remote Sign";
 
     public string Description => "ArubaSignService remote signing: HTTPS SOAP signhash, certificate download and OTP at sign time.";
+
+    /// <summary>Languages shipped in <c>locale/</c> (en + it).</summary>
+    public IReadOnlyList<string> SupportedLanguages => ["en", "it"];
 
     public string PluginId => Id;
 

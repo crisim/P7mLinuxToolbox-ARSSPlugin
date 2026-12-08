@@ -4,7 +4,7 @@
   <PropertyGroup>
     <!-- Must match the host release line: PluginLoader discards plugins whose
          informational version differs from P7mLinuxToolbox.Core. -->
-    <Version>0.3.5</Version>
+    <Version>0.4.0</Version>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
