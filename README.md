@@ -50,7 +50,7 @@ offline unit tests use deterministic XML fixtures.
 The plugin builds against the released host plugin-contracts package:
 
 ```xml
-<PackageReference Include="P7mLinuxToolbox.PluginContracts" Version="0.4.1" />
+<PackageReference Include="P7mLinuxToolbox.PluginContracts" Version="0.4.2" />
 ```
 
 For local host development, swap that line for a `ProjectReference` to the host checkout. The
@@ -60,7 +60,7 @@ the host supplies the contracts at runtime. Avalonia must stay exactly at the ho
 
 ## Packaging rules
 
-- **Version match is mandatory.** `Directory.Build.props` sets `<Version>0.4.1</Version>`, matching
+- **Version match is mandatory.** `Directory.Build.props` sets `<Version>0.4.2</Version>`, matching
   the host plugin-contracts release line (lockstep with the app). `PluginLoader` compares
   informational versions (build metadata after `+` is ignored) and discards a plugin on mismatch.
 - **One folder per plugin.** Deploy `plugins/aruba-sign/P7mLinuxToolbox.Plugin.Aruba.dll` (plus any
