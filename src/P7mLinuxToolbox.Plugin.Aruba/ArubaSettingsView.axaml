@@ -1,34 +1,73 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Copyright (c) 2026 Cristian Antonioli (crisim) -->
 
-<!-- Config-page settings view: non-secret connection options only.
-     Username/password stay on the sign-time view; the OTP is asked at sign time. -->
+<!-- Config-page settings view: non-secret connection/account options only.
+     Passwords and OTPs are never stored. -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:P7mLinuxToolbox.Plugin.Aruba"
              x:Class="P7mLinuxToolbox.Plugin.Aruba.ArubaSettingsView"
              x:DataType="vm:ArubaSettingsViewModel">
-  <StackPanel Spacing="8">
-    <TextBlock Text="{Binding EndpointLabel}" />
-    <TextBox Text="{Binding Endpoint}"
-             Watermark="{Binding EndpointPlaceholder}" />
+  <StackPanel Spacing="10" Margin="16" MaxWidth="720" HorizontalAlignment="Left">
+    <TextBlock Text="{Binding AccountsHeader}" FontWeight="SemiBold" />
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <ComboBox Grid.Column="0" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" HorizontalAlignment="Stretch" />
+      <Button Grid.Column="1" Content="{Binding AddAccountLabel}" Command="{Binding AddAccountCommand}" />
+      <Button Grid.Column="2" Content="{Binding RemoveAccountLabel}" Command="{Binding RemoveAccountCommand}" />
+    </Grid>
 
-    <TextBlock Text="{Binding Server2Label}" />
-    <TextBox Text="{Binding Server2}"
-             Watermark="{Binding Server2Placeholder}" />
+    <StackPanel Spacing="8" IsVisible="{Binding SelectedAccount, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <TextBlock Text="{Binding NameLabel}" />
+      <TextBox Text="{Binding SelectedAccount.Name}" />
 
-    <TextBlock Text="{Binding DomainLabel}" />
-    <TextBox Text="{Binding Domain}" Watermark="{Binding DomainPlaceholder}" />
+      <TextBlock Text="{Binding EndpointLabel}" />
+      <ComboBox ItemsSource="{Binding Endpoints}"
+                SelectedValue="{Binding SelectedAccount.EndpointId}"
+                SelectedValueBinding="{Binding Id}"
+                HorizontalAlignment="Stretch" />
 
-    <TextBlock Text="{Binding CertIdLabel}" />
-    <TextBox Text="{Binding CertId}" Watermark="{Binding CertIdPlaceholder}" />
+      <TextBlock Text="{Binding UsernameLabel}" />
+      <TextBox Text="{Binding SelectedAccount.Username}" />
 
-    <TextBlock Text="{Binding TypeHsmLabel}" />
-    <TextBox Text="{Binding TypeHsm}" Watermark="{Binding TypeHsmPlaceholder}" />
+      <TextBlock Text="{Binding DomainLabel}" />
+      <TextBox Text="{Binding SelectedAccount.Domain}" PlaceholderText="{Binding DomainPlaceholder}" />
+
+      <TextBlock Text="{Binding CertIdLabel}" />
+      <TextBox Text="{Binding SelectedAccount.CertId}" PlaceholderText="{Binding CertIdPlaceholder}" />
+
+      <TextBlock Text="{Binding TypeHsmLabel}" />
+      <TextBox Text="{Binding SelectedAccount.TypeHsm}" PlaceholderText="{Binding TypeHsmPlaceholder}" />
+
+      <CheckBox Content="{Binding OtpRequiredLabel}" IsChecked="{Binding SelectedAccount.OtpRequired}" />
+      <CheckBox Content="{Binding DefaultAccountLabel}" IsChecked="{Binding IsDefaultAccount}" />
+    </StackPanel>
+
+    <Separator Margin="0,4" />
+    <TextBlock Text="{Binding EndpointsHeader}" FontWeight="SemiBold" />
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <ComboBox Grid.Column="0" ItemsSource="{Binding Endpoints}" SelectedItem="{Binding SelectedEndpoint}" HorizontalAlignment="Stretch" />
+      <Button Grid.Column="1" Content="{Binding AddEndpointLabel}" Command="{Binding AddEndpointCommand}" />
+      <Button Grid.Column="2" Content="{Binding RemoveEndpointLabel}" Command="{Binding RemoveEndpointCommand}" />
+    </Grid>
+
+    <StackPanel Spacing="8" IsVisible="{Binding SelectedEndpoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <TextBlock Text="{Binding EndpointNameLabel}" />
+      <TextBox Text="{Binding SelectedEndpoint.Name}" />
+
+      <TextBlock Text="{Binding EndpointUrlLabel}" />
+      <TextBox Text="{Binding SelectedEndpoint.BaseUrl}" PlaceholderText="{Binding EndpointPlaceholder}" />
+
+      <TextBlock Text="{Binding Server2Label}" />
+      <TextBox Text="{Binding SelectedEndpoint.Server2}" PlaceholderText="{Binding Server2Placeholder}" />
+
+      <TextBlock Text="{Binding TimeoutLabel}" />
+      <NumericUpDown Value="{Binding SelectedEndpoint.TimeoutSeconds}" Minimum="5" Maximum="600" FormatString="0" />
+    </StackPanel>
 
     <TextBlock Text="{Binding HttpWarning}"
                Foreground="#C62828"
-               IsVisible="{Binding IsInsecure}"
+               IsVisible="{Binding IsEndpointInsecure}"
                TextWrapping="Wrap" />
+    <TextBlock Text="{Binding SecretsNote}" Opacity="0.7" TextWrapping="Wrap" />
   </StackPanel>
 </UserControl>

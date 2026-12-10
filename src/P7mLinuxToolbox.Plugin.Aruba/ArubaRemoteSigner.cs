@@ -62,7 +62,7 @@ internal sealed class ArubaRemoteSigner : IRemoteSigner
                 .SignHashAsync(_options, hashType, digest, otp, cancellationToken)
                 .ConfigureAwait(false);
         }
-        catch (ArubaSoapException ex) when (_prompt is not null && IsOtpFailure(ex))
+        catch (ArubaSoapException ex) when (_prompt is not null && IsOtpFailure(ex) && _options.OtpRequired)
         {
             _otp = await PromptOtpAsync(
                     "The previous one-time code was rejected. Enter a new one.",
@@ -79,15 +79,18 @@ internal sealed class ArubaRemoteSigner : IRemoteSigner
         return result.Signature;
     }
 
-    private async ValueTask<string> ResolveOtpAsync(CancellationToken cancellationToken)
+    private async ValueTask<string?> ResolveOtpAsync(CancellationToken cancellationToken)
     {
         if (!string.IsNullOrWhiteSpace(_otp))
-            return _otp!;
+            return _otp;
+
+        if (!_options.OtpRequired)
+            return null;
 
         if (_prompt is null)
         {
             throw new InvalidOperationException(
-                "Aruba remote signing requires an OTP; provide the 'otp' option or an interactive host.");
+                "Aruba remote signing requires an OTP for this account; provide the 'otp' option or use an interactive host.");
         }
 
         _otp = await PromptOtpAsync("Enter the one-time code from the Aruba OTP app.", cancellationToken)

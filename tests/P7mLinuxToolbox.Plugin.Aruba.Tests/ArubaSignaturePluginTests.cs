@@ -202,6 +202,80 @@ public sealed class ArubaSignaturePluginTests
     private static string TempPath()
         => Path.Combine(Path.GetTempPath(), "p7m-aruba-plugin-" + Guid.NewGuid().ToString("N"), "aruba-sign.json");
 
+    [Fact]
+    public async Task Selects_account_by_option_and_uses_endpoint_and_username()
+    {
+        using var cert = TestSupport.CreateRsaCertificate();
+        var der = Convert.ToBase64String(cert.Export(X509ContentType.Cert));
+        var settingsPath = TempPath();
+        try
+        {
+            ArubaSettingsStore.Save(new ArubaSettingsDocument
+            {
+                Endpoints = [
+                    new ArubaEndpointSettings { Id = "e1", Name = "Prod", BaseUrl = "https://prod.example/ArubaSignService/ArubaSignService", TimeoutSeconds = 60 },
+                    new ArubaEndpointSettings { Id = "e2", Name = "Biz", BaseUrl = "https://biz.example/ArubaSignService/ArubaSignService", TimeoutSeconds = 60 }
+                ],
+                Accounts = [
+                    new ArubaAccountSettings { Id = "a1", Name = "Personal", EndpointId = "e1", Username = "alice", Domain = "firma", CertId = "AS0", TypeHsm = "COSIGN", OtpRequired = true },
+                    new ArubaAccountSettings { Id = "a2", Name = "Company", EndpointId = "e2", Username = "svc", Domain = "frBIZ", CertId = "AS1", TypeHsm = "COSIGN", OtpRequired = false }
+                ],
+                DefaultAccountId = "a1"
+            }, settingsPath);
+
+            var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Xml(TestSupport.ListCertResponse(der, id: "AS1")));
+            using var http = new HttpClient(handler);
+            var plugin = new ArubaSignaturePlugin(() => http, settingsPath);
+
+            await plugin.ConnectAsync(new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["account"] = "a2",
+                ["password"] = "secret"
+            });
+
+            Assert.Equal("https://biz.example/ArubaSignService/ArubaSignService", handler.RequestUris[0].ToString());
+            Assert.Contains("<aru:user>svc</aru:user>", handler.Requests[0], StringComparison.Ordinal);
+            Assert.Contains("<aru:typeOtpAuth>frBIZ</aru:typeOtpAuth>", handler.Requests[0], StringComparison.Ordinal);
+        }
+        finally { Delete(settingsPath); }
+    }
+
+    [Fact]
+    public async Task Otp_not_required_does_not_prompt_and_omits_otppwd()
+    {
+        using var cert = TestSupport.CreateRsaCertificate();
+        var der = Convert.ToBase64String(cert.Export(X509ContentType.Cert));
+        var handler = new FakeHttpMessageHandler(body => FakeHttpMessageHandler.Xml(
+            body.Contains("listCert", StringComparison.Ordinal)
+                ? TestSupport.ListCertResponse(der)
+                : TestSupport.SignHashResponse(Convert.ToBase64String(new byte[] { 7 }))));
+        using var http = new HttpClient(handler);
+        var plugin = new ArubaSignaturePlugin(() => http, TempPath());
+
+        var signer = await plugin.ConnectAsync(TestSupport.Credentials(("otp-required", "false")));
+        var signature = await signer.SignAsync(new RemoteSignRequest(new byte[] { 1 }, HashAlgorithmName.SHA256, "1.2.840.113549.1.1.1"));
+
+        Assert.Equal(new byte[] { 7 }, signature);
+        Assert.DoesNotContain("<aru:otpPwd>", handler.Requests[^1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Otp_required_without_prompt_or_option_fails_clearly()
+    {
+        using var cert = TestSupport.CreateRsaCertificate();
+        var der = Convert.ToBase64String(cert.Export(X509ContentType.Cert));
+        var handler = new FakeHttpMessageHandler(body => FakeHttpMessageHandler.Xml(
+            body.Contains("listCert", StringComparison.Ordinal)
+                ? TestSupport.ListCertResponse(der)
+                : TestSupport.SignHashResponse(Convert.ToBase64String(new byte[] { 7 }))));
+        using var http = new HttpClient(handler);
+        var plugin = new ArubaSignaturePlugin(() => http, TempPath());
+
+        var signer = await plugin.ConnectAsync(TestSupport.Credentials());
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => signer.SignAsync(new RemoteSignRequest(new byte[] { 1 }, HashAlgorithmName.SHA256, "1.2.840.113549.1.1.1")).AsTask());
+        Assert.Contains("otp", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static void Delete(string path)
     {
         var dir = Path.GetDirectoryName(path);

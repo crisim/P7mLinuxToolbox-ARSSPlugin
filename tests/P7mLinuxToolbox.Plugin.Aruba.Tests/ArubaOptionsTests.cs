@@ -101,4 +101,13 @@ public sealed class ArubaOptionsTests
 
         Assert.Equal("123456", options.Otp);
     }
+
+    [Fact]
+    public void Parses_otp_required_and_account()
+    {
+        var options = ArubaOptions.Parse(TestSupport.Credentials(("otp-required", "false"), ("account", "company")));
+
+        Assert.False(options.OtpRequired);
+        Assert.Equal("company", options.Account);
+    }
 }

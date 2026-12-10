@@ -5,8 +5,8 @@ using System.Text.Json;
 
 namespace P7mLinuxToolbox.Plugin.Aruba;
 
-/// <summary>Persists <see cref="ArubaSettings"/> under the shared P7mLinuxToolbox config directory.</summary>
-/// <remarks>Only non-secret connection values are written; the file never contains credentials or OTPs.
+/// <summary>Persists <see cref="ArubaSettingsDocument"/> under the shared P7mLinuxToolbox config directory.</summary>
+/// <remarks>Only non-secret connection/account values are written; the file never contains passwords or OTPs.
 /// Read/write failures are non-fatal: the plugin falls back to the consumer defaults.</remarks>
 internal static class ArubaSettingsStore
 {
@@ -25,36 +25,62 @@ internal static class ArubaSettingsStore
         DirectoryName,
         FileName);
 
-    public static ArubaSettings Load(string? path = null)
+    public static ArubaSettingsDocument Load(string? path = null)
     {
         path ??= DefaultPath();
         try
         {
             if (!File.Exists(path))
-                return ArubaSettings.Default;
+                return ArubaSettingsDocument.CreateDefault();
 
             var json = File.ReadAllText(path);
-            var settings = JsonSerializer.Deserialize<ArubaSettings>(json, JsonOptions);
-            return settings is null ? ArubaSettings.Default : Merge(settings);
+            if (string.IsNullOrWhiteSpace(json))
+                return ArubaSettingsDocument.CreateDefault();
+
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+                return ArubaSettingsDocument.CreateDefault();
+
+            // v2 (or explicit versioned) document.
+            if (HasProperty(root, "version") || HasProperty(root, "endpoints") || HasProperty(root, "accounts"))
+            {
+                var v2 = JsonSerializer.Deserialize<ArubaSettingsDocument>(json, JsonOptions);
+                return (v2 ?? ArubaSettingsDocument.CreateDefault()).Normalize();
+            }
+
+            // Legacy flat v1.
+            var legacy = JsonSerializer.Deserialize<ArubaSettings>(json, JsonOptions);
+            return ArubaSettingsDocument.FromLegacy(legacy ?? ArubaSettings.Default).Normalize();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException or ArgumentException)
         {
-            return ArubaSettings.Default;
+            return ArubaSettingsDocument.CreateDefault();
         }
     }
 
-    public static void Save(ArubaSettings settings, string? path = null)
+    public static void Save(ArubaSettingsDocument settings, string? path = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         path ??= DefaultPath();
+        WriteJson(JsonSerializer.Serialize(settings.Normalize(), JsonOptions), path);
+    }
 
+    /// <summary>Compatibility save for existing call sites/tests.</summary>
+    public static void Save(ArubaSettings settings, string? path = null)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        Save(ArubaSettingsDocument.FromLegacy(settings), path);
+    }
+
+    private static void WriteJson(string json, string path)
+    {
         try
         {
             var dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir))
                 Directory.CreateDirectory(dir);
 
-            var json = JsonSerializer.Serialize(settings, JsonOptions);
             // Unique temp name so concurrent saves cannot move the same file.
             var tmp = $"{path}.{Guid.NewGuid():N}.tmp";
             try
@@ -74,17 +100,14 @@ internal static class ArubaSettingsStore
         }
     }
 
-    /// <summary>Fills missing values with consumer defaults so the Config page never shows blank fields.</summary>
-    private static ArubaSettings Merge(ArubaSettings settings)
+    private static bool HasProperty(JsonElement obj, string name)
     {
-        var defaults = ArubaSettings.Default;
-        return new ArubaSettings
+        foreach (var prop in obj.EnumerateObject())
         {
-            BaseUrl = string.IsNullOrWhiteSpace(settings.BaseUrl) ? defaults.BaseUrl : settings.BaseUrl,
-            Server2 = string.IsNullOrWhiteSpace(settings.Server2) ? null : settings.Server2,
-            Domain = string.IsNullOrWhiteSpace(settings.Domain) ? defaults.Domain : settings.Domain,
-            CertId = string.IsNullOrWhiteSpace(settings.CertId) ? defaults.CertId : settings.CertId,
-            TypeHsm = string.IsNullOrWhiteSpace(settings.TypeHsm) ? defaults.TypeHsm : settings.TypeHsm
-        };
+            if (string.Equals(prop.Name, name, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 }

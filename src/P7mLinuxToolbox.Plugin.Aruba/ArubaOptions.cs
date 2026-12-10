@@ -40,6 +40,12 @@ internal sealed record ArubaOptions
     /// <summary>Optional OTP for non-interactive callers (CLI <c>--plugin-opt otp=...</c>).</summary>
     public string? Otp { get; init; }
 
+    /// <summary>When true (default) the account requires an OTP at sign time unless an explicit OTP is passed.</summary>
+    public bool OtpRequired { get; init; } = true;
+
+    /// <summary>Resolved account id/name (diagnostics/selection), if provided.</summary>
+    public string? Account { get; init; }
+
     public TimeSpan Timeout { get; init; } = DefaultTimeout;
 
     public bool IsInsecure =>
@@ -81,6 +87,8 @@ internal sealed record ArubaOptions
             Username = username,
             Password = password,
             Otp = Get(options, "otp")?.Trim(),
+            OtpRequired = ParseBool(Get(options, "otp-required"), defaultValue: true),
+            Account = Get(options, "account")?.Trim(),
             Timeout = ParseTimeout(Get(options, "timeout-seconds"))
         };
     }
@@ -94,6 +102,19 @@ internal sealed record ArubaOptions
             throw new ArgumentException("The 'timeout-seconds' option must be an integer.", "options");
 
         return TimeSpan.FromSeconds(Math.Clamp(seconds, 5, 600));
+    }
+
+    private static bool ParseBool(string? value, bool defaultValue)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return defaultValue;
+
+        return value.Trim().ToLowerInvariant() switch
+        {
+            "1" or "true" or "yes" or "y" or "on" => true,
+            "0" or "false" or "no" or "n" or "off" => false,
+            _ => throw new ArgumentException("The 'otp-required' option must be a boolean.", "options")
+        };
     }
 
     private static Uri CreateUri(string value, string option)

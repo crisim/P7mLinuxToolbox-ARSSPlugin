@@ -10,10 +10,10 @@ namespace P7mLinuxToolbox.Plugin.Aruba;
 /// <remarks>
 /// <see cref="ConnectAsync"/> only lists the account certificates (username, password and domain);
 /// the OTP is collected inside <see cref="ArubaRemoteSigner.SignAsync"/>, at signing time, when it
-/// is actually needed. Connection settings (endpoint, domain, server2, certificate id, HSM type)
-/// live on the host Config page via <see cref="IPluginSettingsViewProvider"/> and are persisted by
-/// the plugin; explicit <c>--plugin-opt</c> values override them. Consumer defaults are the standard
-/// pec.it product; business tenants change endpoint and domain without a different build.
+/// is actually needed. Connection settings (endpoints/accounts, non-secret) live on the host Config
+/// page via <see cref="IPluginSettingsViewProvider"/> and are persisted by the plugin; explicit
+/// <c>--plugin-opt</c> values override them. Consumer defaults are the standard pec.it product;
+/// business tenants change endpoint and domain without a different build.
 /// </remarks>
 public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginViewProvider, IPluginSettingsViewProvider, IPluginLocalization
 {
@@ -41,10 +41,10 @@ public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginVie
 
     public string PluginId => Id;
 
-    /// <summary>Sign-time view: only username and password (the OTP is requested when signing).</summary>
+    /// <summary>Sign-time view: account selector + credentials (OTP is requested when signing).</summary>
     public object CreateConfigurationView() => new ArubaLoginView
     {
-        DataContext = new ArubaLoginViewModel()
+        DataContext = new ArubaLoginViewModel(_settingsPath)
     };
 
     /// <summary>Config-page view: non-secret connection settings persisted by the plugin.</summary>
@@ -76,8 +76,20 @@ public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginVie
     /// <summary>Persisted settings are defaults; values passed explicitly by the caller win.</summary>
     private IReadOnlyDictionary<string, string?> MergeSettings(IReadOnlyDictionary<string, string?> options)
     {
+        var document = ArubaSettingsStore.Load(_settingsPath);
+        var accountSelector = GetOption(options, "account");
+        IReadOnlyDictionary<string, string?> accountDefaults;
+        try
+        {
+            accountDefaults = document.ToOptions(accountSelector);
+        }
+        catch (ArgumentException) when (string.IsNullOrWhiteSpace(accountSelector))
+        {
+            accountDefaults = document.ToOptions(null);
+        }
+
         var merged = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-        foreach (var pair in ArubaSettingsStore.Load(_settingsPath).ToOptions())
+        foreach (var pair in accountDefaults)
             merged[pair.Key] = pair.Value;
 
         foreach (var pair in options)
@@ -86,7 +98,23 @@ public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginVie
                 merged[pair.Key] = pair.Value;
         }
 
+        // Keep selected account stable when caller didn't pass it.
+        if (!merged.ContainsKey("account") && !string.IsNullOrWhiteSpace(accountSelector))
+            merged["account"] = accountSelector;
+
         return merged;
+    }
+
+    private static string? GetOption(IReadOnlyDictionary<string, string?> options, string key)
+    {
+        if (options.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
+            return value;
+        foreach (var pair in options)
+        {
+            if (string.Equals(pair.Key, key, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(pair.Value))
+                return pair.Value;
+        }
+        return null;
     }
 
     private static ArubaCertificateInfo SelectCertificate(

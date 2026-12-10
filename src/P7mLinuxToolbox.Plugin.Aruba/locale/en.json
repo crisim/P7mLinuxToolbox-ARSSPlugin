@@ -13,5 +13,19 @@
   "PluginAruba_CertIdPlaceholder": "AS0",
   "PluginAruba_TypeHsm": "HSM type",
   "PluginAruba_TypeHsmPlaceholder": "COSIGN",
-  "PluginAruba_HttpWarning": "Warning: HTTP sends credentials in clear text."
+  "PluginAruba_HttpWarning": "Warning: HTTP sends credentials in clear text.",
+  "PluginAruba_Account": "Account",
+  "PluginAruba_Accounts": "Accounts",
+  "PluginAruba_Endpoints": "Endpoints",
+  "PluginAruba_Name": "Name",
+  "PluginAruba_EndpointName": "Endpoint name",
+  "PluginAruba_EndpointUrl": "Endpoint URL (Server 1)",
+  "PluginAruba_TimeoutSeconds": "Timeout (seconds)",
+  "PluginAruba_OtpRequired": "OTP required at sign time (personal/company)",
+  "PluginAruba_DefaultAccount": "Default account",
+  "PluginAruba_AddAccount": "Add account",
+  "PluginAruba_RemoveAccount": "Remove account",
+  "PluginAruba_AddEndpoint": "Add endpoint",
+  "PluginAruba_RemoveEndpoint": "Remove endpoint",
+  "PluginAruba_SecretsNote": "Only connection settings and account names/usernames are saved. Passwords and OTPs are never stored."
 }
