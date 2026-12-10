@@ -15,7 +15,7 @@ namespace P7mLinuxToolbox.Plugin.Aruba;
 /// <c>--plugin-opt</c> values override them. Consumer defaults are the standard pec.it product;
 /// business tenants change endpoint and domain without a different build.
 /// </remarks>
-public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginViewProvider, IPluginSettingsViewProvider, IPluginLocalization
+public sealed class ArubaSignaturePlugin : ISignaturePlugin, ITimestampPlugin, ISignaturePluginViewProvider, IPluginSettingsViewProvider, IPluginLocalization
 {
     private readonly Func<HttpClient>? _httpClientFactory;
     private readonly string? _settingsPath;
@@ -71,6 +71,18 @@ public sealed class ArubaSignaturePlugin : ISignaturePlugin, ISignaturePluginVie
             : parsed with { CertId = selected.Id };
 
         return new ArubaRemoteSigner(certificate, [certificate], client, signingOptions, prompt, parsed.Otp);
+    }
+
+    async ValueTask<ITimestamper> ITimestampPlugin.ConnectAsync(
+        IReadOnlyDictionary<string, string?> options,
+        PluginPromptHandler? prompt,
+        CancellationToken cancellationToken)
+    {
+        // TSR (MarkRequest) uses only user+password; no OTP/cert/HSM. Reuse the same saved account credentials.
+        var merged = MergeSettings(options);
+        // Reuse ArubaOptions parsing for endpoint/credentials/account resolution; OTP is not used by TSR.
+        var parsed = ArubaOptions.Parse(merged);
+        return new ArubaTimestamper(new ArubaSoapClient(_httpClientFactory?.Invoke()), parsed);
     }
 
     /// <summary>Persisted settings are defaults; values passed explicitly by the caller win.</summary>

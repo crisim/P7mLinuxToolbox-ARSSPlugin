@@ -110,6 +110,59 @@ internal sealed class ArubaSoapClient
             """;
     }
 
+    public async Task<byte[]> TimestampAsync(
+        ArubaOptions options,
+        byte[] timestampQuery,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(timestampQuery);
+        var envelope = BuildTsrEnvelope(options, timestampQuery);
+        var document = await PostWithFailoverAsync(options, envelope, cancellationToken).ConfigureAwait(false);
+        return ParseTimestamp(document);
+    }
+
+    internal static byte[] ParseTimestamp(XDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var result = FindReturn(document, "tsrResponse");
+        var returnCode = ChildValue(result, "return_code");
+        var status = ChildValue(result, "status");
+        var output = ChildValue(result, "binaryoutput");
+
+        if (!IsSuccess(returnCode, status) || string.IsNullOrWhiteSpace(output))
+        {
+            throw new ArubaSoapException(
+                "ArubaSignService refused the timestamp request.",
+                returnCode,
+                status,
+                ChildValue(result, "description"));
+        }
+
+        return Convert.FromBase64String(output.Trim());
+    }
+
+    /// <summary>Builds a TSR (RFC 3161) request. No OTP/cert/HSM fields: MarkRequest uses only user+password.</summary>
+    internal static string BuildTsrEnvelope(ArubaOptions options, byte[] timestampQuery)
+    {
+        ArgumentNullException.ThrowIfNull(timestampQuery);
+        var input = Convert.ToBase64String(timestampQuery);
+        return $"""
+            <soapenv:Envelope xmlns:soapenv="{SoapNamespace}" xmlns:aru="{ArubaNamespace}">
+              <soapenv:Header />
+              <soapenv:Body>
+                <aru:tsr>
+                  <aru:MarkRequest>
+                    <aru:user>{Escape(options.Username)}</aru:user>
+                    <aru:password>{Escape(options.Password)}</aru:password>
+                    <aru:transport>BYNARYNET</aru:transport>
+                    <aru:binaryinput>{input}</aru:binaryinput>
+                  </aru:MarkRequest>
+                </aru:tsr>
+              </soapenv:Body>
+            </soapenv:Envelope>
+            """;
+    }
+
     internal static IReadOnlyList<ArubaCertificateInfo> ParseListCertificates(XDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
